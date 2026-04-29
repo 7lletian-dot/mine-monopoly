@@ -4,7 +4,7 @@
 
 Server entities live in `monopoly-server/src/db/entities/`:
 
-- `role.ts`: `roleName`, `baseUrl`, `fileName`, `color`. Add optional passive metadata carefully.
+- `role.ts`: `roleName`, `baseUrl`, `fileName`, `color`, plus display-only fields such as `description` and `portraitUrl`.
 - `chanceCard.ts`: card name, description, icon, color, type, and dynamic `effectCode`.
 - `map.ts`: map shell, models, background, index list, and relations.
 - `mapItem.ts`: board tile coordinates, item type, link target, property, arrived event, and map relation.
@@ -13,50 +13,79 @@ Client shared types live in `monopoly-client/src/interfaces/bace.ts`.
 
 Admin card scripting type hints live in `monopoly-admin/src/components/code-editor/base-interface.d.ts`.
 
+## Content-Only Expansion Mode
+
+When the user says existing gameplay should not change, keep the expansion additive:
+
+- New roles are selectable presentation content. Add names, portraits, and descriptions, but do not add passive fields, passive hooks, rent changes, movement changes, or turn-rule changes.
+- New maps should reuse existing tile types, properties, arrived events, chance cards, and room map selection.
+- New cards should use existing one-shot `effectCode` capabilities. Avoid persistent status cards unless the current rule layer already supports the same state.
+- Keep current room creation, phone joining, settlement, buying, upgrading, rent, and draw-card flows untouched unless the task explicitly asks otherwise.
+
 ## Character Expansion Pitfall
 
-The three JPGs in `E:\33\dfw\素材` are not drop-in animated roles. Existing in-game characters load animation resources through `baseUrl` and `fileName`. Use JPGs first as room-card portraits/design references, and keep an existing animation as fallback until compatible role assets are produced.
+Portrait JPGs are not drop-in animated roles. Existing in-game characters load walking animation resources through `baseUrl` and `fileName`.
 
-Recommended first three roles:
+For roles such as `皮皮`, `33`, and `77`, use JPGs first as room-card portraits/design references. For gameplay animation, copy or reuse a compatible existing role animation until matching sprite/Spine assets are produced.
 
-| Key | Name | Passive |
-| --- | --- | --- |
-| `prospector` | 矿工犬 | First upgrade after buying a property costs 20% less |
-| `mechanic` | 修理匠 | First 2 toll payments per game cost 30% less |
-| `lucky-pup` | 幸运仔 | First negative chance card per game rerolls once |
+Prefer neutral display fields:
+
+- `description`
+- `portraitUrl`
+
+Avoid gameplay-sounding fields for display-only roles:
+
+- `passiveKey`
+- `passiveName`
+- `passiveDescription`
+
+## Economy Scale
+
+The current Web version is not on the PRD's 1000-coin scale. Existing setup is closer to:
+
+- Initial money: `20000`
+- Target/over money: `100000`
+- Common property/card values: hundreds to thousands
+
+When importing PRD-inspired cards or maps, rescale rewards and penalties to the current Web economy. A card that gives only 50-150 coins may feel invisible unless it is intentionally tiny.
 
 ## Card Expansion Pitfall
 
-One-shot effects can stay in `effectCode`. Persistent effects should move into typed state/helpers before adding many cards.
+One-shot effects can stay in `effectCode` when they only use existing APIs and fields.
 
-Good first one-shot cards:
+Good content-only card shapes:
 
-- `小狗银行`: self gains 300.
-- `暖心红包`: both players gain 150.
-- `旧地重游`: move to start and take normal reward.
-- `甜品卡`: target gains 200, self gains 100.
+- Self gains or loses money in the current economy scale.
+- Target gains or loses money in the current economy scale.
+- Move to start or a normal map item using existing movement helpers.
+- Trigger existing draw/arrived behavior without adding new state.
 
-Persistent cards need state:
+Avoid for content-only packs:
 
-- `免过路费卡`: next toll is waived.
-- `租金加倍`: next rent received is multiplied.
-- `保护伞`: next negative event is blocked.
+- Next rent waived.
+- Next rent multiplied.
+- Protection from a future negative event.
+- Turn skip, hospital pause, safety-zone immunity, long-press heat, or truth-or-dare-only systems.
+
+Those require durable rule state or new gameplay systems.
 
 ## Map Expansion Pitfall
 
-Seed maps with SQL instead of manual admin clicks when repeatability matters. For the PRD-inspired 44-tile map, use:
+Seed maps with SQL instead of manual admin clicks when repeatability matters.
 
-| Type | Count |
-| --- | ---: |
-| 普通地产 | 10 |
-| 高级地产 | 8 |
-| 特殊建筑 | 6 |
-| 升温事件 | 4 |
-| 真心话大冒险 | 4 |
-| 命运/机会 | 8 |
-| 固定功能 | 4 |
+Recommended SQL pattern:
 
-Keep no more than two same-type tiles consecutive. Fixed tiles: 0 起点, 11 小狗银行, 22 宠物医院, 33 安全区.
+- Make the SQL idempotent.
+- Use deterministic fixed IDs for maps, map items, and linked properties/events when follow-up rows need stable references.
+- Use a temporary table to define the 44 tile rows, then insert `map_items` and linked property/event rows from it.
+- Update `linktoId` after linked rows exist.
+- Update `map.indexList` from the ordered tile IDs.
+- Bind the new map to existing item types and cards through the existing join tables, such as `itemtype_map` and `map_chance_card`.
+- Reuse current map model/background refs by copying a known-good map, such as `小镇富翁`, unless new assets are already ready.
+
+For schema changes, avoid relying on `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` if portability matters. A safer MySQL-compatible pattern is checking `information_schema.COLUMNS` and executing a prepared conditional `ALTER`.
+
+Static validation is useful before Docker/MySQL is available. For example, `tools/validate-content-expansion.mjs` can check that IDs such as `sweet-mine-00` through `sweet-mine-43` exist and that card/role/map docs stay internally consistent.
 
 ## Useful Existing Docs
 
@@ -64,3 +93,4 @@ Keep no more than two same-type tiles consecutive. Fixed tiles: 0 起点, 11 小
 - Content design: `docs/superpowers/specs/2026-04-28-content-expansion-design.md`
 - Implementation plan: `docs/superpowers/plans/2026-04-28-content-expansion-roadmap.md`
 - Mobile run guide: `docs/RUN_MOBILE.md`
+- Current content expansion docs: `docs/content/`

@@ -62,3 +62,17 @@ Do not change config back to localhost-only. `global.config.ts` should derive AP
 - Room joins once but old room ID fails after exit: inspect host cleanup in the room/PeerJS flow.
 - Docker installed but commands hang: Docker Desktop engine or WSL distro is not fully ready.
 - SQL import succeeds but content missing: confirm the database name is `monopoly` and the container name is `mysql`.
+
+## Docker-Unavailable Fallback
+
+If `docker ps` cannot connect to the Docker Desktop Linux engine, do not treat database import or live room smoke as completed.
+
+Useful fallback checks:
+
+```powershell
+node tools/validate-content-expansion.mjs
+corepack yarn --cwd monopoly-client build
+corepack yarn --cwd monopoly-server tsc --noEmit
+```
+
+Report the result as static validation/build coverage, and explicitly say that SQL import plus browser room testing still need Docker/MySQL.

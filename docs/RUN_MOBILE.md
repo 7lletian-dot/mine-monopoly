@@ -121,6 +121,17 @@ Open `http://192.168.0.104:80` on the phone.
 
 Use the computer as the room creator for the first test. The original P2P version is most stable when the desktop browser acts as host.
 
+## Import Content Expansion Pack
+
+After MySQL is running and the base `monopoly.sql` data has been imported, run:
+
+```powershell
+docker cp .\docs\content\sql\2026-04-29-content-expansion.sql mysql:/tmp/content-expansion.sql
+docker exec mysql sh -lc "mysql -uroot -proot monopoly < /tmp/content-expansion.sql"
+```
+
+After importing, create a room and confirm that `皮皮`, `33`, `77`, and `甜甜矿镇` are visible. The new roles are presentation-only in this pack and do not add passive skills or change existing gameplay rules.
+
 ## Mobile Test Result
 
 - Desktop URL: `http://127.0.0.1:80/index.html`

@@ -23,6 +23,8 @@ git -C monopoly-server status --short
 git -C monopoly-admin status --short
 ```
 
+The root repo may show entries like `m monopoly-client`, `m monopoly-server`, or `m monopoly-admin` without showing the actual file diff. Inspect the nested repo directly with `git -C <submodule> status --short` and `git -C <submodule> diff` before deciding what changed.
+
 Expected recurring workspace noise:
 
 - ` m monopoly-admin` at root can mean the submodule has local generated changes.
@@ -30,6 +32,8 @@ Expected recurring workspace noise:
 - `docs/superpowers/plans/2026-04-28-mobile-playable-bootstrap.md` may be untracked from earlier planning.
 
 Do not stage or revert those unless the task explicitly owns them.
+
+`git diff --check` on Windows can print CRLF whitespace warnings while still exiting 0. Treat the exit code and the actual paths as the decision signal; do not rewrite line endings across unrelated files just to quiet broad warnings.
 
 ## Commit Pattern
 

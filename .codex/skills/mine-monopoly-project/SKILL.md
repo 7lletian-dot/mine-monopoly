@@ -35,12 +35,18 @@ git -C monopoly-admin status --short
 - Phone browsers cannot use `127.0.0.1` for desktop services. Keep `global.config.ts` hostname-derived unless intentionally changing deployment mode.
 - The room host is still browser/P2P authoritative. Host refresh, close, or stale room IDs are room-flow bugs, not just CSS bugs.
 - Existing role animation uses `baseUrl + fileName` resources. JPGs from `E:\33\dfw\素材` are good portraits/design references, not direct walking-animation replacements.
+- When the user says gameplay should stay unchanged, treat content expansion as additive data/display work: add selectable roles/maps/cards, but avoid passive hooks and rule changes.
 - Chance cards use database `effectCode`; add tests or small typed helpers before expanding persistent effects.
+- Current Web economy is closer to `initMoney=20000` and `overMoney=100000`; do not copy PRD-scale 1000-coin numbers without rescaling.
 - MySQL data comes from `monopoly.sql`; Docker Desktop must show engine running, and WSL 2 is required on Windows.
+- If Docker is down, run static validators/builds and clearly report SQL import/live room smoke as unverified.
+- If `rg` fails with access errors on this Windows workspace, fall back to PowerShell file enumeration and `Select-String`.
 
 ## Completion Checklist
 
 - Build the touched frontend package with `corepack yarn --cwd <package> build`.
+- For content packs, run `node tools/validate-content-expansion.mjs` when present.
 - Check server health with `http://127.0.0.1:83/health` and `http://127.0.0.1:84/health` when startup behavior changes.
+- Import SQL and run an actual room smoke only when Docker/MySQL is available.
 - For mobile changes, verify desktop create-room plus phone join-room on the LAN IP.
 - Commit submodule changes inside the submodule first, then commit the updated pointer in the root repo.
