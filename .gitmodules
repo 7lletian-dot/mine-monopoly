@@ -1,20 +1,20 @@
 [submodule "monopoly-server"]
 	path = monopoly-server
-	url = https://github.com/FatPaper-1874/monopoly-server.git
+	url = https://github.com/7lletian-dot/monopoly-server.git
 	branch = main-p2p
 [submodule "monopoly-client"]
 	path = monopoly-client
-	url = https://github.com/FatPaper-1874/monopoly-client.git
+	url = https://github.com/7lletian-dot/monopoly-client.git
 	branch = main-p2p
 [submodule "fatpaper-user-server"]
 	path = fatpaper-user-server
-	url = https://github.com/FatPaper-1874/fatpaper-user-server.git
+	url = https://github.com/7lletian-dot/fatpaper-user-server.git
 	branch = main
 [submodule "fatpaper-login"]
 	path = fatpaper-login
-	url = https://github.com/FatPaper-1874/fatpaper-login.git
+	url = https://github.com/7lletian-dot/fatpaper-login.git
 	branch = main
 [submodule "monopoly-admin"]
 	path = monopoly-admin
-	url = https://github.com/FatPaper-1874/monopoly-admin.git
+	url = https://github.com/7lletian-dot/monopoly-admin.git
 	branch = main
