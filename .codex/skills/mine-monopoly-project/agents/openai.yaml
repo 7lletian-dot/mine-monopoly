@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mine Monopoly Project"
+  short_description: "Mine Monopoly project runbook"
+  default_prompt: "Use $mine-monopoly-project when modifying or testing the mine-monopoly project."
