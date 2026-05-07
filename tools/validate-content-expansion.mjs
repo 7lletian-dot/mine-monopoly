@@ -6,6 +6,7 @@ const sqlPath = path.join(root, "docs", "content", "sql", "2026-04-29-content-ex
 const characterDocPath = path.join(root, "docs", "content", "character-expansion.md");
 const cardDocPath = path.join(root, "docs", "content", "card-expansion.md");
 const mapDocPath = path.join(root, "docs", "content", "map-sweet-mine-town.md");
+const serverRolesPath = path.join(root, "monopoly-server", "public", "roles");
 
 const failures = [];
 
@@ -29,6 +30,21 @@ const mapDoc = readRequired(mapDocPath);
 for (const roleName of ["皮皮", "33", "77"]) {
 	if (!sql.includes(`'${roleName}'`)) fail(`SQL does not seed role ${roleName}`);
 	if (!characterDoc.includes(roleName)) fail(`Character doc does not describe ${roleName}`);
+}
+
+for (const roleFileName of ["33", "77", "pipi"]) {
+	for (const extension of ["json", "atlas", "png"]) {
+		const assetPath = path.join(serverRolesPath, roleFileName, `${roleFileName}.${extension}`);
+		if (!fs.existsSync(assetPath)) {
+			fail(`Missing imported role asset: ${path.relative(root, assetPath)}`);
+		}
+	}
+	if (!sql.includes(`'/static/roles/${roleFileName}'`)) {
+		fail(`SQL does not point ${roleFileName} at imported local role assets`);
+	}
+	if (!sql.includes(`'${roleFileName}'`)) {
+		fail(`SQL does not use imported role fileName ${roleFileName}`);
+	}
 }
 
 for (const columnName of ["description", "portraitUrl"]) {

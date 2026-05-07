@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:github.com)",
+      "Bash(claude mcp *)",
+      "Bash(where godot *)",
+      "mcp__plugin_context7_context7__resolve-library-id",
+      "mcp__plugin_context7_context7__query-docs",
+      "mcp__godot__get_godot_version",
+      "mcp__godot__get_project_info",
+      "Bash(mkdir *)",
+      "Bash(cp \"E:/33/godot-大富翁/素材/背景.png\" \"E:/33/godot-大富翁/新建游戏项目/\")",
+      "Bash(cp \"E:/33/godot-大富翁/素材/建筑物.png\" \"E:/33/godot-大富翁/新建游戏项目/\")",
+      "Bash(cp \"E:/33/godot-大富翁/素材/地标.png\" \"E:/33/godot-大富翁/新建游戏项目/\")",
+      "Bash(cp \"E:/33/godot-大富翁/素材/\"*.import \"E:/33/godot-大富翁/新建游戏项目/\")",
+      "mcp__godot__launch_editor",
+      "mcp__godot__get_debug_output",
+      "mcp__godot__run_project",
+      "mcp__godot__stop_project",
+      "Bash(git add *)"
+    ]
+  }
+}

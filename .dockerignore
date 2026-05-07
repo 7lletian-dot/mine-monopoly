@@ -1,3 +1,5 @@
 */node_modules
 ./monopoly-server/public/*/*
+!./monopoly-server/public/roles/
+!./monopoly-server/public/roles/**
 */output
